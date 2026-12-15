@@ -1,0 +1,231 @@
+{
+  "backend/app/api/v1/ __init__.py": {
+    "mtime": 1797349565.4176075,
+    "seen": 1797354733.951666,
+    "ast_hash": "ee314186ff5cefa16769021a6627b795",
+    "semantic_hash": "ee314186ff5cefa16769021a6627b795"
+  },
+  "backend/app/api/v1/ai_chat.py": {
+    "mtime": 1797353125.435229,
+    "seen": 1797354733.9517977,
+    "ast_hash": "12ee15feda2a50c443ff6b8af618ec50",
+    "semantic_hash": "12ee15feda2a50c443ff6b8af618ec50"
+  },
+  "backend/app/api/v1/emotion.py": {
+    "mtime": 1797352956.97019,
+    "seen": 1797354733.9518733,
+    "ast_hash": "8e0b8c7dabac6ce3287a5364fc712177",
+    "semantic_hash": "8e0b8c7dabac6ce3287a5364fc712177"
+  },
+  "backend/app/api/v1/health.py": {
+    "mtime": 1797349799.5093062,
+    "seen": 1797354733.9519396,
+    "ast_hash": "26ce2a137eeb2379c946ab69ef4e5e9a",
+    "semantic_hash": "26ce2a137eeb2379c946ab69ef4e5e9a"
+  },
+  "backend/app/api/v1/recommendations.py": {
+    "mtime": 1797352978.953115,
+    "seen": 1797354733.9520054,
+    "ast_hash": "7418313ae0922d9cd9d28c24fb8a6ab4",
+    "semantic_hash": "7418313ae0922d9cd9d28c24fb8a6ab4"
+  },
+  "backend/app/config.py": {
+    "mtime": 1797349508.315449,
+    "seen": 1797354733.9520714,
+    "ast_hash": "842fe0390bb5c06aea77992495c5dff6",
+    "semantic_hash": "842fe0390bb5c06aea77992495c5dff6"
+  },
+  "backend/app/main.py": {
+    "mtime": 1797353274.9964328,
+    "seen": 1797354733.9521356,
+    "ast_hash": "4d8b3e489af3fada9ea38dec0ce83c86",
+    "semantic_hash": "4d8b3e489af3fada9ea38dec0ce83c86"
+  },
+  "backend/app/models/__init__.py": {
+    "mtime": 1797353136.709808,
+    "seen": 1797354733.952198,
+    "ast_hash": "e783bcaf8df3ec994ca784b81ee9ac29",
+    "semantic_hash": "e783bcaf8df3ec994ca784b81ee9ac29"
+  },
+  "backend/app/models/preferences.py": {
+    "mtime": 1797352969.844923,
+    "seen": 1797354733.9522645,
+    "ast_hash": "2dcdc0f5c93405800e08f448c4bc108d",
+    "semantic_hash": "2dcdc0f5c93405800e08f448c4bc108d"
+  },
+  "backend/app/services/ __init__.py": {
+    "mtime": 1797349529.3310595,
+    "seen": 1797354733.952328,
+    "ast_hash": "d616c48dd00ef1f3151c0be40bc73ff5",
+    "semantic_hash": "d616c48dd00ef1f3151c0be40bc73ff5"
+  },
+  "backend/app/services/facial.py": {
+    "mtime": 1797352924.9761913,
+    "seen": 1797354733.9523907,
+    "ast_hash": "f063c72b5474596e400a6b2854d1ca58",
+    "semantic_hash": "f063c72b5474596e400a6b2854d1ca58"
+  },
+  "backend/app/services/fusion.py": {
+    "mtime": 1797352946.5909214,
+    "seen": 1797354733.952453,
+    "ast_hash": "3d53acfc47a6b9bad8661f716b2ccbd3",
+    "semantic_hash": "3d53acfc47a6b9bad8661f716b2ccbd3"
+  },
+  "backend/app/services/recommendation_service.py": {
+    "mtime": 1797353094.7104232,
+    "seen": 1797354733.9525151,
+    "ast_hash": "df4ac72d5c1bb02f0ea7fc5c0714b13e",
+    "semantic_hash": "df4ac72d5c1bb02f0ea7fc5c0714b13e"
+  },
+  "backend/app/services/voice.py": {
+    "mtime": 1797352930.7455096,
+    "seen": 1797354733.9525795,
+    "ast_hash": "9c2863e1148eccf1bec7bfcdd2d2b6a4",
+    "semantic_hash": "9c2863e1148eccf1bec7bfcdd2d2b6a4"
+  },
+  "frontend/.impeccable/hook.cache.json": {
+    "mtime": 1797354714.4718401,
+    "seen": 1797354733.9526432,
+    "ast_hash": "f70fa949d600d6c2388bded53b191884",
+    "semantic_hash": "f70fa949d600d6c2388bded53b191884",
+    "ast_empty": true
+  },
+  "frontend/.oxlintrc.json": {
+    "mtime": 1797348811.0130339,
+    "seen": 1797354733.952645,
+    "ast_hash": "029f4905006c1fffd96bc863e2d98d3e",
+    "semantic_hash": "029f4905006c1fffd96bc863e2d98d3e"
+  },
+  "frontend/package.json": {
+    "mtime": 1797349158.8618948,
+    "seen": 1797354733.9527102,
+    "ast_hash": "d7cb1ee1f1ef098dd06f98f1dee26462",
+    "semantic_hash": "d7cb1ee1f1ef098dd06f98f1dee26462"
+  },
+  "frontend/src/App.tsx": {
+    "mtime": 1797349382.4391172,
+    "seen": 1797354733.9527721,
+    "ast_hash": "d45bb8a3a22e425c3f92dcb5b8f69189",
+    "semantic_hash": "d45bb8a3a22e425c3f92dcb5b8f69189"
+  },
+  "frontend/src/components/common/Button.tsx": {
+    "mtime": 1797349319.038775,
+    "seen": 1797354733.9528363,
+    "ast_hash": "46044bc360d5e9979753e18383b11d51",
+    "semantic_hash": "46044bc360d5e9979753e18383b11d51"
+  },
+  "frontend/src/components/common/Card.tsx": {
+    "mtime": 1797349130.7193885,
+    "seen": 1797354733.9529042,
+    "ast_hash": "3b737c58a4e9f1a2e0a59a22b3b5f1bd",
+    "semantic_hash": "3b737c58a4e9f1a2e0a59a22b3b5f1bd"
+  },
+  "frontend/src/components/common/Input.tsx": {
+    "mtime": 1797349326.6567707,
+    "seen": 1797354733.9529696,
+    "ast_hash": "338d95adadeff61c9c42255c62c0e637",
+    "semantic_hash": "338d95adadeff61c9c42255c62c0e637"
+  },
+  "frontend/src/components/common/MoodIndicator.tsx": {
+    "mtime": 1797349375.309146,
+    "seen": 1797354733.9530337,
+    "ast_hash": "7b853c86c217bcfb0ff1c7a139d733a1",
+    "semantic_hash": "7b853c86c217bcfb0ff1c7a139d733a1"
+  },
+  "frontend/src/components/layout/Header.tsx": {
+    "mtime": 1797349143.895942,
+    "seen": 1797354733.953099,
+    "ast_hash": "688139544aa1f12b1218bbfd35956def",
+    "semantic_hash": "688139544aa1f12b1218bbfd35956def"
+  },
+  "frontend/src/main.tsx": {
+    "mtime": 1797348811.1143699,
+    "seen": 1797354733.9531636,
+    "ast_hash": "787e5a07efeb2bf6209d5937195f2f68",
+    "semantic_hash": "787e5a07efeb2bf6209d5937195f2f68"
+  },
+  "frontend/src/pages/AiCompanionPage.tsx": {
+    "mtime": 1797354714.4204996,
+    "seen": 1797354733.9532306,
+    "ast_hash": "e1ef132e10fdcbc6311d98e19747d92b",
+    "semantic_hash": "e1ef132e10fdcbc6311d98e19747d92b"
+  },
+  "frontend/src/pages/DashboardPage.tsx": {
+    "mtime": 1797353870.4272592,
+    "seen": 1797354733.9533052,
+    "ast_hash": "b11a19b37f3b0d1b1a685656198554db",
+    "semantic_hash": "b11a19b37f3b0d1b1a685656198554db"
+  },
+  "frontend/src/pages/DiscoverPage.tsx": {
+    "mtime": 1797353899.1040616,
+    "seen": 1797354733.9533699,
+    "ast_hash": "0d0225210e07b00c4e50b2ee6c12c38b",
+    "semantic_hash": "0d0225210e07b00c4e50b2ee6c12c38b"
+  },
+  "frontend/src/pages/LiveMonitorPage.tsx": {
+    "mtime": 1797354409.6440203,
+    "seen": 1797354733.9534326,
+    "ast_hash": "ae30976ba80c26c034ffc10296d73362",
+    "semantic_hash": "ae30976ba80c26c034ffc10296d73362"
+  },
+  "frontend/src/pages/MoodInsightsPage.tsx": {
+    "mtime": 1797353904.9230566,
+    "seen": 1797354733.9534953,
+    "ast_hash": "8bca213476ba8c4a199c4abe53bfb69f",
+    "semantic_hash": "8bca213476ba8c4a199c4abe53bfb69f"
+  },
+  "frontend/src/pages/ProfilePage.tsx": {
+    "mtime": 1797353909.4960752,
+    "seen": 1797354733.9535599,
+    "ast_hash": "2899de9e92a169f970d663b81924406a",
+    "semantic_hash": "2899de9e92a169f970d663b81924406a"
+  },
+  "frontend/src/pages/SettingsPage.tsx": {
+    "mtime": 1797353913.280809,
+    "seen": 1797354733.9536233,
+    "ast_hash": "210a934401b0dd75cb56a3b2b0fc8f85",
+    "semantic_hash": "210a934401b0dd75cb56a3b2b0fc8f85"
+  },
+  "frontend/src/services/aiChatService.ts": {
+    "mtime": 1797353602.2067893,
+    "seen": 1797354733.9536855,
+    "ast_hash": "94332a1cdf87ab0b2196659b9d63870a",
+    "semantic_hash": "94332a1cdf87ab0b2196659b9d63870a"
+  },
+  "frontend/src/services/emotionService.ts": {
+    "mtime": 1797353968.0950375,
+    "seen": 1797354733.9537501,
+    "ast_hash": "d2949c723b986fc39edecacfc2e4a7ba",
+    "semantic_hash": "d2949c723b986fc39edecacfc2e4a7ba"
+  },
+  "frontend/tsconfig.app.json": {
+    "mtime": 1797348811.023557,
+    "seen": 1797354733.953818,
+    "ast_hash": "5f2dafd737dea8a4ddcbb10f5113ac5a",
+    "semantic_hash": "5f2dafd737dea8a4ddcbb10f5113ac5a"
+  },
+  "frontend/tsconfig.json": {
+    "mtime": 1797348811.0255804,
+    "seen": 1797354733.9538803,
+    "ast_hash": "a3d39fa780ebff65444de257f291ce6c",
+    "semantic_hash": "a3d39fa780ebff65444de257f291ce6c"
+  },
+  "frontend/tsconfig.node.json": {
+    "mtime": 1797348811.0289793,
+    "seen": 1797354733.953948,
+    "ast_hash": "f9cb81ddcea69ffdab672fc8c48dca66",
+    "semantic_hash": "f9cb81ddcea69ffdab672fc8c48dca66"
+  },
+  "frontend/vite.config.ts": {
+    "mtime": 1797353576.2405295,
+    "seen": 1797354733.9540086,
+    "ast_hash": "2a26abe0c69fcc99ea13ee7134cbc0b1",
+    "semantic_hash": "2a26abe0c69fcc99ea13ee7134cbc0b1"
+  },
+  "test_mediapipe.py": {
+    "mtime": 1797350615.908245,
+    "seen": 1797354733.9540691,
+    "ast_hash": "f1d97be4abd4626086c75b420006f4ab",
+    "semantic_hash": "f1d97be4abd4626086c75b420006f4ab"
+  }
+}

@@ -1,0 +1,76 @@
+/* Color tokens for Mood Companion */
+
+/* Deep charcoal backgrounds */
+--color-bg-deep: #1a1a2e;
+--color-bg-card: #16213e;
+--color-bg-surface: #212e45;
+
+/* Slate surfaces */
+--color-slate-50: #f8f9fa;
+--color-slate-100: #e9ecef;
+--color-slate-200: #dee2e6;
+--color-slate-300: #ced4da;
+--color-slate-400: #adb5bd;
+--color-slate-500: #6c757d;
+--color-slate-600: #495057;
+--color-slate-700: #343a40;
+--color-slate-800: #212529;
+--color-slate-900: #141619;
+
+/* Soft teal accents */
+--color-teal-50: #f0fdfa;
+--color-teal-100: #ccfbf1;
+--color-teal-200: #99f6e4;
+--color-teal-300: #5eead4;
+--color-teal-400: #2dd4bf;
+--color-teal-500: #14b8a6;
+--color-teal-600: #0d9488;
+--color-teal-700: #0f766e;
+--color-teal-800: #116b5e;
+--color-teal-900: #135f5b;
+
+/* Warm amber highlights */
+--color-amber-50: #fffbeb;
+--color-amber-100: #fef3c7;
+--color-amber-200: #fde68a;
+--color-amber-300: #fcd39 natural;
+--color-amber-400: #fbbf24;
+--color-amber-500: #f59e0b;
+--color-amber-600: #eab308;
+--color-amber-700: #ca8a04;
+--color-amber-800: #a16207;
+--color-amber-900: #854d0e;
+
+/* Emotional state colors */
+--color-emotion-positive: #10b981;   /* green - positive */
+--color-emotion-negative: #ef4444;   /* red - negative */
+--color-emotion-neutral: #6b7280;    /* gray - neutral */
+--color-emotion-mixed: #8b5cf6;      /* purple - mixed */
+--color-emotion-uncertain: #a8a5a5;  /* gray - uncertain */
+
+/* Status indicators */
+--color-status-listening: #3b82f6;    /* blue - listening */
+--color-status-processing: #8b5cf6;   /* purple - processing */
+--color-status-speaking: #f97316;     /* orange - speaking */
+--color-status-active-camera: #ef4444; /* red - camera active */
+--color-status-active-mic: #ef4444;   /* red - mic active */
+
+/* Success/warning/error */
+--color-success: #10b981;
+--color-warning: #f59e0b;
+--color-error: #ef4444;
+
+/* Text colors */
+--color-text-primary: #f8f9fa;
+--color-text-secondary: #6b7280;
+--color-text-muted: #9ca3af;
+--color-text-inverse: #1a1a2e;
+
+/* Borders and dividers */
+--color-border: #374151;
+--color-border-light: #4f565c;
+
+/* Gradients */
+--gradient-bg: linear-gradient(135deg, var(--color-bg-deep), var(--color-bg-card));
+--gradient-card: linear-gradient(135deg, var(--color-bg-card), var(--color-bg-surface));
+--gradient-accent: linear-gradient(135deg, var(--color-teal-300), var(--color-amber-300));

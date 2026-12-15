@@ -1,0 +1,223 @@
+/* Design Tokens — Mood Companion */
+
+/* Color tokens */
+@import "./colors.css";
+@import "./typography.css";
+@import "./spacing.css";
+
+/* Root design tokens */
+:root {
+  /* Backgrounds */
+  --bg-deep: var(--color-bg-deep);
+  --bg-card: var(--color-bg-card);
+  --bg-surface: var(--color-bg-surface);
+
+  /* Slates */
+  --slate-50: var(--color-slate-50);
+  --slate-100: var(--color-slate-100);
+  --slate-200: var(--color-slate-200);
+  --slate-300: var(--color-slate-300);
+  --slate-400: var(--color-slate-400);
+  --slate-500: var(--color-slate-500);
+  --slate-600: var(--color-slate-600);
+  --slate-700: var(--color-slate-700);
+  --slate-800: var(--color-slate-800);
+  --slate-900: var(--color-slate-900);
+
+  /* Teal accents */
+  --teal-50: var(--color-teal-50);
+  --teal-100: var(--color-teal-100);
+  --teal-200: var(--color-teal-200);
+  --teal-300: var(--color-teal-300);
+  --teal-400: var(--color-teal-400);
+  --teal-500: var(--color-teal-500);
+  --teal-600: var(--color-teal-600);
+  --teal-700: var(--color-teal-700);
+  --teal-800: var(--color-teal-800);
+  --teal-900: var(--color-teal-900);
+
+  /* Amber highlights */
+  --amber-50: var(--color-amber-50);
+  --amber-100: var(--color-amber-100);
+  --amber-200: var(--color-amber-200);
+  --amber-300: var(--color-amber-300);
+  --amber-400: var(--color-amber-400);
+  --amber-500: var(--color-amber-500);
+  --amber-600: var(--color-amber-600);
+  --amber-700: var(--color-amber-700);
+  --amber-800: var(--color-amber-800);
+  --amber-900: var(--color-amber-900);
+
+  /* Emotion state colors */
+  --emotion-positive: var(--color-emotion-positive);
+  --emotion-negative: var(--color-emotion-negative);
+  --emotion-neutral: var(--color-emotion-neutral);
+  --emotion-mixed: var(--color-emotion-mixed);
+  --emotion-uncertain: var(--color-emotion-uncertain);
+
+  /* Status indicators */
+  --status-listening: var(--color-status-listening);
+  --status-processing: var(--color-status-processing);
+  --status-speaking: var(--color-status-speaking);
+  --status-active-camera: var(--color-status-active-camera);
+  --status-active-mic: var(--color-status-active-mic);
+
+  /* Success/warning/error */
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --error: var(--color-error);
+
+  /* Text colors */
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --text-inverse: var(--color-text-inverse);
+
+  /* Borders */
+  --border: var(--color-border);
+  --border-light: var(--color-border-light);
+
+  /* Gradients */
+  --gradient-bg: var(--gradient-bg);
+  --gradient-card: var(--gradient-card);
+  --gradient-accent: var(--gradient-accent);
+}
+
+/* Base styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Link styles */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--teal-300);
+}
+
+/* Buttons */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  color: var(--text-primary);
+  transition: var(--transition-fast);
+}
+
+button:hover {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--teal-300);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-md);
+}
+
+/* Mood indicator styles */
+.mood-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+}
+
+/* State-specific */
+.mood-positive { background: rgba(var(--emotion-positive), 0.15); color: var(--emotion-positive); }
+.mood-negative { background: rgba(var(--emotion-negative), 0.15); color: var(--emotion-negative); }
+.mood-neutral { background: rgba(var(--emotion-neutral), 0.15); color: var(--emotion-neutral); }
+.mood-mixed { background: rgba(var(--emotion-mixed), 0.15); color: var(--emotion-mixed); }
+.mood-uncertain { background: rgba(var(--emotion-uncertain), 0.15); color: var(--emotion-uncertain); }
+
+/* Status pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.status-listening { background: rgba(var(--status-listening), 0.15); color: var(--status-listening); }
+.status-processing { background: rgba(var(--status-processing), 0.15); color: var(--status-processing); }
+.status-speaking { background: rgba(var(--status-speaking), 0.15); color: var(--status-speaking); }
+.status-active-camera { background: rgba(var(--status-active-camera), 0.15); color: var(--status-active-camera); }
+.status-active-mic { background: rgba(var(--status-active-mic), 0.15); color: var(--status-active-mic); }
+
+/* Utilities */
+.container {
+  max-width: var(--max-width-lg);
+  margin: 0 auto;
+  padding: var(--space-3);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .container {
+    padding: var(--space-2);
+  }
+
+  .grid {
+    gap: var(--space-3);
+  }
+}

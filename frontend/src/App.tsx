@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Header } from "./components/layout/Header";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -9,8 +9,8 @@ import { MoodInsightsPage } from "./pages/MoodInsightsPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { SettingsPage } from "./pages/SettingsPage";
 
-export const App: React.FC = () => {
-  return (
+const App: React.FC = () => {
+    return (
     <Router>
       <div className="min-h-screen bg-bg-deep text-text-primary">
         <Header />
@@ -30,3 +30,4 @@ export const App: React.FC = () => {
     </Router>
   );
 };
+export default App;

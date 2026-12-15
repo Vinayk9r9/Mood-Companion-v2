@@ -1,64 +1,60 @@
-import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "../components/common/Card";
 import { Header } from "../components/layout/Header";
-import {
-  emotionApi,
-  type FusionResult,
-  type MoodStatus,
-  type CameraMicStatus,
-  getCameraMicStatus,
-  setCameraEnabled,
-  setMicrophoneEnabled,
-  setCameraActive,
-  setMicrophoneActive,
-  initializeLayout,
-  saveLayoutPreference,
-  getLayoutPreference,
-} from "../services/emotionService";
-import {
-  AIChatService,
-  type Message,
-  type ChatHistory,
-  generateMoodAdaptedResponse,
-  conversationOpeners,
-} from "../services/aiChatService";
 import { Button } from "../components/common/Button";
 import { Input } from "../components/common/Input";
 import { MoodIndicator } from "../components/common/MoodIndicator";
-import "./AiCompanionPage.backup.txt";
-
-// --- Types for AI Companion page ---
+import {
+  emotionApi,
+  initializeLayout,
+  getLayoutPreference,
+  setLayoutPreference,
+  saveLayoutPreference,
+  type MoodStatus,
+} from "../services/emotionService";
+import {
+  AIChatService,
+  type ChatMood,
+  type Message,
+  conversationOpeners,
+} from "../services/aiChatService";
 
 interface AiCompanionState {
-  // Mood state
-  mood: "positive" | "negative" | "neutral" | "mixed" | "unknown" | "pending";
+  mood: ChatMood | "pending";
   confidence: number;
   uncertainty: boolean;
-  source: "facial" | "voice" | "multimodal" | "pending";
-
-  // Voice input
+  source: MoodStatus["source"];
   isListening: boolean;
   isProcessing: boolean;
   isSpeaking: boolean;
-  voiceEmotion: "positive" | "negative" | "neutral" | "mixed" | "unknown" | "pending";
-  voiceConfidence: number;
-
-  // Conversation
   chatHistory: Message[];
   inputValue: string;
   showTypingIndicator: boolean;
-
-  // Camera/mic status
-  cameraStatus: "active" | "inactive" | "disabled";
-  micStatus: "active" | "inactive" | "disabled";
-
-  // Layout
   layout: "side-by-side" | "floating";
   previewVisible: boolean;
   voiceAnalysisEnabled: boolean;
 }
 
-// Initial state
+interface RecognitionResultEvent {
+  resultIndex: number;
+  results: ArrayLike<{
+    0: { transcript: string };
+    isFinal: boolean;
+    length: number;
+  }>;
+}
+interface RecognitionLike {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: RecognitionResultEvent) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+type RecognitionConstructor = new () => RecognitionLike;
+
 const initialState: AiCompanionState = {
   mood: "pending",
   confidence: 0,
@@ -67,393 +63,199 @@ const initialState: AiCompanionState = {
   isListening: false,
   isProcessing: false,
   isSpeaking: false,
-  voiceEmotion: "pending",
-  voiceConfidence: 0,
   chatHistory: [],
   inputValue: "",
   showTypingIndicator: false,
-  cameraStatus: "disabled",
-  micStatus: "disabled",
   layout: "side-by-side",
   previewVisible: true,
   voiceAnalysisEnabled: true,
 };
 
-// --- AI Companion Page ---
-
 export const AiCompanionPage: React.FC = () => {
   const [state, setState] = useState<AiCompanionState>(initialState);
-  const [recognition, setRecognition] = useState<SpeechRecognition | null>(null);
-  const [mediaStream, setMediaStream] = useState<MediaStream | null>(null);
+  const chatService = useMemo(() => new AIChatService(), []);
+  const recognitionRef = useRef<RecognitionLike | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Initialize layout from saved preferences
   useEffect(() => {
     initializeLayout();
-  }, []);
-
-  // Initialize AI chat service
-  const chatService = useMemo(() => new AIChatService(), []);
-
-  // Get current mood from backend
-  useEffect(() => {
-    emotionApi.getCurrentMood().then((result) => {
-      if (result.success && result.mood) {
-        setState((prev) => ({
-          ...prev,
-          mood: result.mood,
-          confidence: result.confidence,
-          uncertainty: result.uncertainty,
-          source: "multimodal",
-        }));
-      }
-    });
-  }, []);
-
-  // Update voice emotion from periodic checks
-  useEffect(() => {
-    // Check voice model availability
-    emotionApi.checkVoiceAvailability().then((avail) => {
-      if (avail.available) {
-        // Stub: set neutral voice emotion
-        setState((prev) => ({
-          ...prev,
-          voiceEmotion: "neutral",
-          voiceConfidence: 0.5,
-        }));
-      }
-    });
-  }, []);
-
-  // Update camera/mic status display
-  useEffect(() => {
-    const status = getCameraMicStatus();
+    const savedLayout = getLayoutPreference();
     setState((prev) => ({
       ...prev,
-      cameraStatus:
-        state.cameraStatus !== prev.cameraStatus
-          ? status.cameraEnabled && !status.cameraActive
-            ? "active"
-            : status.cameraEnabled && status.cameraActive
-              ? "active"
-              : "disabled"
-          : prev.cameraStatus,
-      micStatus:
-        state.micStatus !== prev.micStatus
-          ? status.microphoneEnabled && !status.microphoneActive
-            ? "active"
-            : status.microphoneEnabled && status.microphoneActive
-              ? "active"
-              : "disabled"
-          : prev.micStatus,
+      layout: savedLayout.type,
+      chatHistory: chatService.getChatHistory(),
     }));
-  }, [getCameraMicStatus()]);
-
-  // Handle input change
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setState((prev) => ({ ...prev, inputValue: e.target.value }));
-  }, []);
-
-  // Send message to AI
-  const sendMessage = useCallback(async () => {
-    const { inputValue, ...rest } = state;
-    if (!inputValue.trim()) return;
-
-    setState((prev) => ({ ...prev, isProcessing: true, showTypingIndicator: true }));
-
-    try {
-      const result = await chatService.sendMessage(inputValue, state.mood);
-
-      if (result.success) {
-        // Add assistant response to chat
-        setState((prev) => ({
-          ...prev,
-          chatHistory: [...prev.chatHistory, {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            role: "assistant",
-            content: result.response,
-            timestamp: Date.now(),
-            moodContext: result.newMood
-              ? (result.newMood as "positive" | "negative" | "neutral" | "mixed" | "unknown")
-              : prev.mood,
-          }],
-          inputValue: "",
-          isProcessing: false,
-          showTypingIndicator: false,
-        }));
-
-        // Update mood if changed
-        if (result.newMood && result.newMood !== prev.mood) {
-          setState((prev) => ({
-            ...prev,
-            mood: result.newMood,
-            confidence: 0.6, // Default confidence when mood changes
-            uncertainty: false,
-            source: "multimodal",
-          }));
-        }
-
-        // Play TTS response
-        speakText(result.response);
-      } else {
-        // Error case
-        setState((prev) => ({
-          ...prev,
-          chatHistory: [...prev.chatHistory, {
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            role: "assistant",
-            content: result.error || "Sorry, I'm having trouble right now.",
-            timestamp: Date.now(),
-            moodContext: prev.mood,
-          }],
-          inputValue: "",
-          isProcessing: false,
-          showTypingIndicator: false,
-        }));
-      }
-    } catch (err) {
-      console.error("Send message error:", err);
-      setState((prev) => ({
-        ...prev,
-        chatHistory: [...prev.chatHistory, {
-          id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          role: "assistant",
-          content:
-            "I'm sorry, I'm having trouble connecting right now. Please try again.",
-          timestamp: Date.now(),
-          moodContext: prev.mood,
-        }],
-        inputValue: "",
-        isProcessing: false,
-        showTypingIndicator: false,
-      }));
-    }
-  }, [state.mood, chatService]);
-
-  // Speak text via Web Speech API
-  const speakText = useCallback((text: string) => {
-    if ("speechSynthesis" in window) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1;
-      utterance.pitch = 1;
-      utterance.volume = 1;
-
-      // Adjust voice based on mood
-      if (state.mood === "positive") {
-        utterance.rate = 1.1;
-        utterance.pitch = 1.05;
-      } else if (state.mood === "negative") {
-        utterance.rate = 0.9;
-        utterance.pitch = 0.95;
-      }
-
-      utterance.onstart = () => {
-        setState((prev) => ({ ...prev, isSpeaking: true }));
-      };
-      utterance.onend = () => {
-        setState((prev) => ({ ...prev, isSpeaking: false }));
-      };
-
-      window.speechSynthesis.speak(utterance);
-    }
-  }, [state.mood]);
-
-  // Start voice listening
-  
-  // Start voice listening
-  const startVoiceListening = useCallback(() => {
-    if (state.isListening) return;
-
-    navigator.mediaDevices
-      .getUserMedia({ audio: true, video: false })
-      .then((stream) => {
-        setMediaStream(stream);
-        setState((prev) => ({ ...prev, isListening: true }));
-
-        const SpeechRecognition =
-          (window as any).SpeechRecognition ||
-          (window as any).webkitSpeechRecognition;
-
-        if (SpeechRecognition) {
-          const recognitionInstance = new SpeechRecognition();
-          recognitionInstance.continuous = false;
-          recognitionInstance.interimResults = true;
-          recognitionInstance.lang = "en-US";
-
-          recognitionInstance.onstart = () => {
-            setState((prev) => ({ ...prev, isListening: true }));
-          };
-
-          recognitionInstance.onresult = (event: any) => {
-            const transcript =
-              event.results[event.results.length - 1][0].transcript;
-
-            setState((prev) => ({ ...prev, inputValue: transcript }));
-
-            if (event.results[event.results.length - 1].isFinal) {
-              setState((prev) => ({ ...prev, isProcessing: true }));
-
-              sendMessage().finally(() => {
-                setState((prev) => ({ ...prev, isProcessing: false }));
-              });
-            }
-          };
-
-          recognitionInstance.onerror = (event: any) => {
-            console.error("Speech recognition error:", event.error);
-            setState((prev) => ({ ...prev, isListening: false }));
-          };
-
-          recognitionInstance.onend = () => {
-            setState((prev) => ({ ...prev, isListening: false }));
-
-            stream.getTracks().forEach((track: MediaStreamTrack) => {
-              track.stop();
-            });
-
-            setMediaStream(null);
-          };
-
-          recognitionInstance.start();
-        } else {
-          console.error("SpeechRecognition not supported");
-          stream.getTracks().forEach((track: MediaStreamTrack) => {
-            track.stop();
-          });
-          setMediaStream(null);
-          setState((prev) => ({ ...prev, isListening: false }));
-        }
-      })
-      .catch((err) => {
-        console.error("Microphone access denied:", err);
-        setState((prev) => ({ ...prev, isListening: false }));
-      });
-  }, [state.isListening, sendMessage]);
-
-  // Stop voice listening
-  const stopVoiceListening = useCallback(() => {
-    setState((prev) => ({ ...prev, isListening: false }));
-    if (mediaStream) {
-      mediaStream.getTracks().forEach((track) => track.stop());
-    }
-    setMediaStream(null);
-    if (recognition) {
-      recognition.stop();
-    }
-  }, []);
-
-  // Handle window blur/unload - cleanup
-  useEffect(() => {
     return () => {
-      stopVoiceListening();
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((track) => track.stop());
-      }
-    };
-  }, [stopVoiceListening]);
-
-  // Auto-save chat history periodically
-  useEffect(() => {
-    const saveTimeout = setTimeout(() => {
-      chatService.saveHistoryNow();
-    }, 5000);
-
-    return () => {
-      clearTimeout(saveTimeout);
+      recognitionRef.current?.stop();
+      window.speechSynthesis?.cancel();
       chatService.saveHistoryNow();
     };
   }, [chatService]);
 
-  // Typing indicator auto-hide
   useEffect(() => {
-    if (state.showTypingIndicator && !state.isProcessing) {
-      const hideTimeout = setTimeout(() => {
-        setState((prev) => ({ ...prev, showTypingIndicator: false }));
-      }, 3000);
-      return () => clearTimeout(hideTimeout);
-    }
-  }, [state.showTypingIndicator, state.isProcessing]);
+    let active = true;
+    emotionApi.getCurrentMood().then((result) => {
+      if (!active || !result.success || !result.mood) return;
+      setState((prev) => ({
+        ...prev,
+        mood: result.mood?.emotion ?? "unknown",
+        confidence: result.mood?.confidence ?? 0,
+        uncertainty: result.mood?.uncertainty ?? true,
+        source: result.mood?.source ?? "pending",
+      }));
+    });
+    return () => { active = false; };
+  }, []);
 
-  // Conversation starters based on mood
-  const openers = useMemo(() => {
-    return conversationOpeners[state.mood as "positive" | "negative" | "neutral" | "mixed" | "unknown"] || conversationOpeners.unknown;
+  const speakText = useCallback((text: string) => {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = state.mood === "positive" ? 1.05 : state.mood === "negative" ? 0.95 : 1;
+    utterance.onstart = () => setState((prev) => ({ ...prev, isSpeaking: true }));
+    utterance.onend = () => setState((prev) => ({ ...prev, isSpeaking: false }));
+    utterance.onerror = () => setState((prev) => ({ ...prev, isSpeaking: false }));
+    window.speechSynthesis.speak(utterance);
   }, [state.mood]);
 
-  // AI response based on current mood
+  const sendMessage = useCallback(async (messageOverride?: string) => {
+    const message = (messageOverride ?? state.inputValue).trim();
+    if (!message || state.isProcessing) return;
+
+    setState((prev) => ({
+      ...prev,
+      isProcessing: true,
+      showTypingIndicator: true,
+      inputValue: messageOverride ?? prev.inputValue,
+    }));
+
+    const moodContext: ChatMood | undefined =
+      state.mood === "pending" || state.uncertainty ? undefined : state.mood;
+
+    const result = await chatService.sendMessage(message, moodContext);
+    const history = chatService.getChatHistory();
+
+    setState((prev) => ({
+      ...prev,
+      chatHistory: history,
+      inputValue: "",
+      isProcessing: false,
+      showTypingIndicator: false,
+    }));
+
+    if (result.success) speakText(result.response);
+  }, [chatService, speakText, state.inputValue, state.isProcessing, state.mood, state.uncertainty]);
+
+  const startVoiceListening = useCallback(async () => {
+    if (state.isListening || !state.voiceAnalysisEnabled) return;
+    const speechWindow = window as Window & {
+      SpeechRecognition?: RecognitionConstructor;
+      webkitSpeechRecognition?: RecognitionConstructor;
+    };
+    const SpeechRecognitionClass = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!SpeechRecognitionClass) {
+      console.error("Speech recognition is not supported by this browser.");
+      return;
+    }
+
+    try {
+      // Request permission explicitly before starting speech recognition.
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const recognition = new SpeechRecognitionClass();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = "en-US";
+      recognition.onresult = (event) => {
+        const result = event.results[event.results.length - 1];
+        const transcript = result?.[0]?.transcript ?? "";
+        setState((prev) => ({ ...prev, inputValue: transcript }));
+        if (result?.isFinal && transcript.trim()) {
+          void sendMessage(transcript);
+        }
+      };
+      recognition.onerror = (event) => {
+        console.error("Speech recognition error:", event.error);
+        setState((prev) => ({ ...prev, isListening: false }));
+      };
+      recognition.onend = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        recognitionRef.current = null;
+        setState((prev) => ({ ...prev, isListening: false }));
+      };
+      recognitionRef.current = recognition;
+      setState((prev) => ({ ...prev, isListening: true }));
+      recognition.start();
+    } catch (error) {
+      console.error("Microphone permission or startup failed:", error);
+      setState((prev) => ({ ...prev, isListening: false }));
+    }
+  }, [sendMessage, state.isListening, state.voiceAnalysisEnabled]);
+
+  const stopVoiceListening = useCallback(() => {
+    recognitionRef.current?.stop();
+    setState((prev) => ({ ...prev, isListening: false }));
+  }, []);
+
+  const changeLayout = useCallback((layout: "side-by-side" | "floating") => {
+    const current = getLayoutPreference();
+    const next = { ...current, type: layout };
+    setLayoutPreference(next);
+    saveLayoutPreference();
+    setState((prev) => ({ ...prev, layout }));
+  }, []);
+
+  const openers = useMemo(
+    () => conversationOpeners[state.mood === "pending" ? "unknown" : state.mood],
+    [state.mood]
+  );
+
   const aiResponse = useMemo(() => {
-    if (state.mood === "pending") {
-      return "Hello! I'm Mood Companion. How are you feeling today?";
+    if (state.mood === "pending" || state.uncertainty) {
+      return "I don't have a reliable mood estimate yet. You can tell me how you're feeling, or simply ask me for help.";
     }
-
-    if (state.uncertainty) {
-      return "I'm having trouble reading your emotional signals right now. Would you like to tell me how you're feeling?";
-    }
-
-    if (state.mood === "positive") {
-      return "I'm picking up positive emotional signals! That's great to hear. How can I help you today?";
-    }
-
-    if (state.mood === "negative") {
-      return "I'm noticing some negative emotional signals. I'm here if you want to talk or need support.";
-    }
-
-    if (state.mood === "neutral") {
-      return "I'm reading a neutral emotional state. Is everything okay, or would you like to chat?";
-    }
-
-    return "Hello! I'm Mood Companion. How are you feeling today?";
+    if (state.mood === "positive") return "Your available signals look positive. What would you like to work on today?";
+    if (state.mood === "negative") return "Your available signals may suggest a difficult moment. I can listen, help with a task, or suggest a distraction.";
+    if (state.mood === "mixed") return "Your available signals look mixed. We can take things one step at a time.";
+    return "I'm ready to help with a conversation, a task, or a recommendation.";
   }, [state.mood, state.uncertainty]);
 
-  // --- UI Rendering ---
+  const handleInputChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    setState((prev) => ({ ...prev, inputValue: event.target.value }));
+  }, []);
 
   return (
     <div className="min-h-screen bg-bg-deep text-text-primary">
       <Header />
-
       <main className="max-w-7xl mx-auto py-6 px-6">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-
-          {/* Left Column: Conversation History */}
-          <div className="col-span-1 md:col-span-2 lg:col-span-2 space-y-3 max-h-80 overflow-y-auto">
-            {/* Conversation Title/Status Area */}
-            <Card className="p-3 mb-3 text-sm">
+          <section className="col-span-1 md:col-span-2 lg:col-span-2 space-y-3">
+            <Card className="p-3">
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">Mood Companion</span>
-                <small className="text-xs text-slate-500">
-                  {state.chatHistory.length} messages
-                </small>
+                <span className="text-xs text-slate-500">{state.chatHistory.length} messages</span>
               </div>
             </Card>
 
-            {/* Conversation Messages */}
-            {state.chatHistory.map((msg) => (
-              <div
-                key={msg.id}
-                className={`p-3 rounded ${msg.role === "user" ? "bg-slate-800 text-white self-end" : "bg-bg-card text-slate-300 self-start max-w-70"}`}
-              >
-                <div className="flex items-start gap-2">
-                  <span className="font-medium text-sm">
-                    {msg.role === "user" ? "You" : "Mood Companion"}
-                  </span>
-                  {msg.moodContext && (
-                    <span className="text-xs ml-2">
-                      {getMoodLabel(msg.moodContext)}
-                    </span>
-                  )}
+            <div className="space-y-3 max-h-[28rem] overflow-y-auto">
+              {state.chatHistory.map((message) => (
+                <div
+                  key={message.id}
+                  className={`p-3 rounded ${message.role === "user" ? "bg-slate-800 text-white ml-auto" : "bg-bg-card text-slate-300"} max-w-[85%]`}
+                >
+                  <div className="text-sm font-medium">
+                    {message.role === "user" ? "You" : "Mood Companion"}
+                  </div>
+                  <p className="mt-1 text-sm whitespace-pre-wrap">{message.content}</p>
                 </div>
-                <p className="mt-1 text-sm">{msg.content}</p>
-              </div>
-            ))}
+              ))}
+              {state.chatHistory.length === 0 && (
+                <div className="p-4 text-center text-slate-500 border rounded border-slate-700">
+                  {openers[0]}
+                </div>
+              )}
+            </div>
 
-            {/* Conversation Starter (when empty or at bottom) */}
-            {state.chatHistory.length === 0 && (
-              <div className="p-4 text-center text-slate-500 border rounded border-slate-700">
-                {openers[Math.floor(Math.random() * openers.length)]}
-              </div>
-            )}
-
-            {/* Send Message Area */}
-            <Card className="p-3 border-t border-slate-700">
+            <Card className="p-3">
               <div className="flex gap-2">
                 <Input
                   ref={inputRef}
@@ -462,157 +264,69 @@ export const AiCompanionPage: React.FC = () => {
                   onChange={handleInputChange}
                   disabled={state.isProcessing || state.isListening}
                 />
-                <Button
-                  onClick={sendMessage}
-                  disabled={state.isProcessing || state.isListening}
-                  className="px-4 py-2"
-                >
+                <Button onClick={() => void sendMessage()} disabled={state.isProcessing || !state.inputValue.trim()}>
                   {state.isProcessing ? "Sending..." : "Send"}
                 </Button>
               </div>
-              {state.showTypingIndicator && (
-                <p className="text-xs text-slate-400 mt-1">
-                  Mood Companion is thinking...
-                </p>
-              )}
+              <div className="flex gap-2 mt-3">
+                <Button onClick={() => void startVoiceListening()} disabled={state.isListening || state.isProcessing || !state.voiceAnalysisEnabled}>
+                  {state.isListening ? "Listening..." : "Start voice input"}
+                </Button>
+                {state.isListening && <Button onClick={stopVoiceListening}>Stop listening</Button>}
+                {state.isSpeaking && <Button onClick={() => window.speechSynthesis.cancel()}>Stop speech</Button>}
+              </div>
+              {state.showTypingIndicator && <p className="text-xs text-slate-400 mt-2">Mood Companion is thinking...</p>}
             </Card>
-          </div>
+          </section>
 
-          {/* Right Column: Mood & Controls */}
-          <div className="col-span-1 lg:col-span-1 space-y-3">
-            {/* Mood Status */}
+          <aside className="space-y-3">
             <Card>
-              <h5 className="text-sm font-medium text-slate-400 mb-2">Current Mood</h5>
-              <MoodIndicator
-                className="text-lg"
-                state={state.mood as "positive" | "negative" | "neutral" | "mixed" | "unknown"}
-              />
-              <p className="text-xs text-slate-400">
-                Confidence: {Math.round(state.confidence * 100)}%
-              </p>
-              {state.uncertainty && (
-                <p className="text-xs text-amber-400">
-                  Uncertain state — mood is a contextual signal only
-                </p>
-              )}
+              <h3 className="text-sm font-medium text-slate-400 mb-2">Current Mood</h3>
+              <MoodIndicator state={state.mood === "pending" ? "unknown" : state.mood} className="text-lg" />
+              <p className="text-xs text-slate-400 mt-2">Confidence: {Math.round(state.confidence * 100)}%</p>
+              {state.uncertainty && <p className="text-xs text-amber-400 mt-1">Uncertain estimate — mood is a contextual signal, not a definitive reading.</p>}
             </Card>
 
-            {/* Voice Emotion */}
             <Card>
-              <h5 className="text-sm font-medium text-slate-400 mb-2">Voice Emotion</h5>
-              <VoiceEmotionDisplay
-                emotion={state.voiceEmotion}
-                confidence={state.voiceConfidence}
-              />
-            </Card>
-
-            {/* Mood-Aware AI Response */}
-            <Card>
-              <h5 className="text-sm font-medium text-slate-400 mb-3">AI Companion</h5>
+              <h3 className="text-sm font-medium text-slate-400 mb-2">AI Companion</h3>
               <p className="text-slate-400">{aiResponse}</p>
+              <p className="text-xs text-slate-500 mt-2">Mood source: {state.source}</p>
             </Card>
 
-            {/* Controls */}
             <Card>
-              <h5 className="text-sm font-medium text-slate-400 mb-3">Controls</h5>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={state.previewVisible}
-                    onChange={(e) => setState((prev) => ({ ...prev, previewVisible: e.target.checked }))}
-                    className="rounded bg-slate-800 text-teal-300 cursor-pointer"
-                  />
-                  <span className="text-slate-400">Camera preview</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={state.voiceAnalysisEnabled}
-                    onChange={(e) => setState((prev) => ({ ...prev, voiceAnalysisEnabled: e.target.checked }))}
-                    className="rounded bg-slate-800 text-teal-300 cursor-pointer"
-                  />
-                  <span className="text-slate-400">Voice analysis</span>
-                </label>
-              </div>
-
-              {/* Microphone toggle */}
-              <div className="mt-3">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={state.micStatus !== "disabled"}
-                    onChange={toggleMic}
-                    className="rounded bg-slate-800 text-teal-300 cursor-pointer"
-                  />
-                  <span className="text-slate-400">
-                    {state.micStatus === "active" ? "Disable microphone" : "Enable microphone"}
-                  </span>
-                </label>
-              </div>
+              <h3 className="text-sm font-medium text-slate-400 mb-3">Controls</h3>
+              <label className="flex items-center gap-2 cursor-pointer mb-2">
+                <input
+                  type="checkbox"
+                  checked={state.voiceAnalysisEnabled}
+                  onChange={(event) => {
+                    if (!event.target.checked) stopVoiceListening();
+                    setState((prev) => ({ ...prev, voiceAnalysisEnabled: event.target.checked }));
+                  }}
+                />
+                <span className="text-slate-400">Enable voice input</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer mb-3">
+                <input
+                  type="checkbox"
+                  checked={state.previewVisible}
+                  onChange={(event) => setState((prev) => ({ ...prev, previewVisible: event.target.checked }))}
+                />
+                <span className="text-slate-400">Show camera preview on monitor page</span>
+              </label>
+              <div className="text-xs text-slate-500 mb-2">Camera layout</div>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="companion-layout" checked={state.layout === "side-by-side"} onChange={() => changeLayout("side-by-side")} />
+                <span className="text-slate-400">Side-by-side (default)</span>
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="companion-layout" checked={state.layout === "floating"} onChange={() => changeLayout("floating")} />
+                <span className="text-slate-400">Floating camera</span>
+              </label>
             </Card>
-
-            {/* Layout toggle */}
-            <Card>
-              <h5 className="text-sm font-medium text-slate-400 mb-2">Layout</h5>
-              <div className="space-y-1">
-                <label>
-                  <input
-                    type="radio"
-                    name="layout"
-                    value="side-by-side"
-                    checked={state.layout === "side-by-side"}
-                    onChange={() =>
-                      setState((prev) => ({ ...prev, layout: "side-by-side" }))
-                    }
-                    className="rounded bg-slate-800 text-teal-300 cursor-pointer"
-                  />
-                  <span className="text-slate-400">Side-by-side (default)</span>
-                </label>
-                <label>
-                  <input
-                    type="radio"
-                    name="layout"
-                    value="floating"
-                    checked={state.layout === "floating"}
-                    onChange={() =>
-                      setState((prev) => ({ ...prev, layout: "floating" }))
-                    }
-                    className="rounded bg-slate-800 text-teal-300 cursor-pointer"
-                  />
-                  <span className="text-slate-400">Floating camera</span>
-                </label>
-              </div>
-            </Card>
-          </div>
+          </aside>
         </div>
       </main>
     </div>
   );
 };
-
-// --- Helper functions ---
-
-function getMoodBorderColor(mood: "positive" | "negative" | "neutral" | "mixed" | "unknown"): string {
-  const colors: Record<string, string> = {
-    positive: "teal-500",
-    negative: "red-500",
-    neutral: "slate-500",
-    mixed: "purple-500",
-    unknown: "gray-500",
-  };
-  return colors[mood] || "gray-500";
-}
-
-function getMoodLabel(mood: "positive" | "negative" | "neutral" | "mixed" | "unknown"): string {
-  const labels: Record<string, string> = {
-    positive: "Positive",
-    negative: "Negative",
-    neutral: "Neutral",
-    mixed: "Mixed",
-    unknown: "Unknown",
-  };
-  return labels[mood] || "Unknown";
-}
-
-const toggleMic = () => {};

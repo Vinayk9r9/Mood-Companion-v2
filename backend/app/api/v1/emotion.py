@@ -42,7 +42,10 @@ async def analyze_facial_emotion_endpoint(request: FacialAnalysisRequest) -> Fac
 
     prediction = analyze_facial_emotion(frame_bytes, request.model)
     if prediction is None:
-        raise HTTPException(status_code=503, detail="Facial emotion model unavailable")
+        raise HTTPException(
+            status_code=503,
+            detail="Facial analysis unavailable: model not loaded, invalid frame, or no usable face detected",
+        )
     return prediction
 
 
@@ -50,9 +53,9 @@ async def analyze_facial_emotion_endpoint(request: FacialAnalysisRequest) -> Fac
 async def facial_model_available() -> dict:
     available = facial_is_available()
     return {
-        "model": "mediapipe-heuristics",
+        "model": "EmotiEffLib-ONNX",
         "available": available,
-        "message": "Facial analysis service ready" if available else "Facial emotion model not installed",
+        "message": "Facial analysis model ready" if available else "Facial analysis model or dependencies unavailable",
     }
 
 

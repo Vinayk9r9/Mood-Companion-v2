@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "../components/common/Card";
-import { Header } from "../components/layout/Header";
 import { Button } from "../components/common/Button";
 import { Input } from "../components/common/Input";
 import { MoodIndicator } from "../components/common/MoodIndicator";
@@ -222,9 +221,7 @@ export const AiCompanionPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-bg-deep text-text-primary">
-      <Header />
-      <main className="max-w-7xl mx-auto py-6 px-6">
+    <main className="max-w-7xl mx-auto py-6 px-6">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           <section className="col-span-1 md:col-span-2 lg:col-span-2 space-y-3">
             <Card className="p-3">
@@ -316,7 +313,6 @@ export const AiCompanionPage: React.FC = () => {
             </Card>
           </aside>
         </div>
-      </main>
-    </div>
+    </main>
   );
 };

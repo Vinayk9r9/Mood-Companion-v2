@@ -31,7 +31,7 @@ class VoiceAnalysisRequest(BaseModel):
 
 
 @router.post("/emotion/facial", response_model=FacialEmotionPrediction)
-async def analyze_facial_emotion_endpoint(request: FacialAnalysisRequest) -> FacialEmotionPrediction:
+def analyze_facial_emotion_endpoint(request: FacialAnalysisRequest) -> FacialEmotionPrediction:
     """Analyze a base64-encoded camera frame."""
     try:
         frame_bytes = base64.b64decode(request.frame_data, validate=True)
@@ -50,7 +50,7 @@ async def analyze_facial_emotion_endpoint(request: FacialAnalysisRequest) -> Fac
 
 
 @router.get("/emotion/facial/available")
-async def facial_model_available() -> dict:
+def facial_model_available() -> dict:
     available = facial_is_available()
     return {
         "model": "EmotiEffLib-ONNX",

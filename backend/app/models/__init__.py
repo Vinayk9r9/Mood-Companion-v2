@@ -182,6 +182,10 @@ class ChatResponse(BaseModel):
         description="Whether AI asks a follow-up question",
         example=True,
     )
+    recommendations: List[dict] = Field(
+        default_factory=list,
+        description="Optional ranked content recommendations returned with the reply",
+    )
 
 
 # Mood state models

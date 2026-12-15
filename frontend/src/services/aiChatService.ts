@@ -17,12 +17,20 @@ export interface ResponseTone {
   focus: "user" | "task" | "balanced";
   emotionAcknowledgment: "explicit" | "subtle" | "none";
 }
+export interface RecommendationItem {
+  title: string;
+  subtitle: string;
+  reason: string;
+  confidence: number;
+  type: "movies" | "music" | "activities";
+}
 export interface Message {
   id: string;
   role: "user" | "assistant" | "system";
   content: string;
   timestamp: number;
   moodContext?: ChatMood;
+  recommendations?: RecommendationItem[];
 }
 export interface ChatHistory {
   messages: Message[];
@@ -69,6 +77,7 @@ interface BackendChatResponse {
   newMood?: string | null;
   conversationId: string;
   requiresFollowUp: boolean;
+  recommendations?: RecommendationItem[];
 }
 const normalizeMood = (mood?: string | null): ChatMood | undefined =>
   mood === "positive" || mood === "negative" || mood === "neutral" || mood === "mixed" || mood === "unknown"
@@ -133,6 +142,7 @@ export class AIChatService {
     response: string;
     newMood?: ChatMood;
     conversationId: string;
+    recommendations?: RecommendationItem[];
     error?: string;
   }> {
     const trimmed = content.trim();
@@ -150,7 +160,7 @@ export class AIChatService {
       const { data } = await aiApi.post<BackendChatResponse>("/v1/ai/chat", request);
       const responseMood = normalizeMood(data.newMood);
       this.addMessage("user", trimmed, mood);
-      this.addMessage("assistant", data.response, responseMood ?? mood);
+      this.addMessage("assistant", data.response, responseMood ?? mood, data.recommendations);
       this.autoSaveHistory();
       this.conversationId = data.conversationId || this.conversationId;
       return {
@@ -158,6 +168,7 @@ export class AIChatService {
         response: data.response,
         newMood: responseMood,
         conversationId: this.conversationId,
+        recommendations: data.recommendations ?? [],
       };
     } catch (error) {
       console.error("AI chat error:", error);
@@ -173,13 +184,14 @@ export class AIChatService {
     }
   }
 
-  private addMessage(role: Message["role"], content: string, moodContext?: ChatMood) {
+  private addMessage(role: Message["role"], content: string, moodContext?: ChatMood, recommendations?: RecommendationItem[]) {
     this.chatHistory.messages.push({
       id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       role,
       content,
       timestamp: Date.now(),
       ...(moodContext ? { moodContext } : {}),
+      ...(recommendations?.length ? { recommendations } : {}),
     });
     this.chatHistory.lastUpdated = Date.now();
     this.chatHistory.version += 1;

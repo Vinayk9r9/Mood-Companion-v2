@@ -31,7 +31,6 @@ interface AiCompanionState {
   inputValue: string;
   showTypingIndicator: boolean;
   layout: "side-by-side" | "floating";
-  previewVisible: boolean;
   voiceAnalysisEnabled: boolean;
 }
 
@@ -67,7 +66,6 @@ const initialState: AiCompanionState = {
   inputValue: "",
   showTypingIndicator: false,
   layout: "side-by-side",
-  previewVisible: true,
   voiceAnalysisEnabled: true,
 };
 
@@ -305,14 +303,6 @@ export const AiCompanionPage: React.FC = () => {
                   }}
                 />
                 <span className="text-slate-400">Enable voice input</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer mb-3">
-                <input
-                  type="checkbox"
-                  checked={state.previewVisible}
-                  onChange={(event) => setState((prev) => ({ ...prev, previewVisible: event.target.checked }))}
-                />
-                <span className="text-slate-400">Show camera preview on monitor page</span>
               </label>
               <div className="text-xs text-slate-500 mb-2">Camera layout</div>
               <label className="flex items-center gap-2">

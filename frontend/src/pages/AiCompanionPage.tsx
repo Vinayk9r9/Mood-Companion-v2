@@ -255,7 +255,7 @@ export const AiCompanionPage: React.FC = () => {
                     <div className="mt-4 grid gap-2 sm:grid-cols-2">
                       {message.recommendations.map((item, index) => (
                         <article key={`${item.type}-${item.title}-${index}`} className="rounded-xl border border-cyan-300/20 bg-slate-900/80 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-300">{item.type.slice(0, -1)} pick</div>
+                          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-300">{item.type === "movies" ? "Movie pick" : item.type === "music" ? "Music pick" : "Activity idea"}</div>
                           <h4 className="mt-1 font-semibold text-slate-100">{item.title}</h4>
                           <p className="mt-0.5 text-xs text-violet-200">{item.subtitle}</p>
                           <p className="mt-2 text-xs leading-5 text-slate-400">{item.reason}</p>

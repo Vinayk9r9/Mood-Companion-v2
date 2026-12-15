@@ -148,9 +148,10 @@ export const LiveMonitorPage: React.FC = () => {
                 <h2 className="font-medium">Camera preview</h2>
                 <span className="text-xs text-slate-400">{cameraOn ? "Camera active" : "Camera off"}</span>
               </div>
-              {previewVisible
-                ? <video ref={videoRef} autoPlay muted playsInline className="w-full aspect-video rounded-lg bg-slate-900 object-cover" />
-                : <div className="w-full aspect-video rounded-lg bg-slate-900 flex items-center justify-center text-slate-400">Preview hidden</div>}
+              <div className="relative">
+                <video ref={videoRef} autoPlay muted playsInline className={previewVisible ? "w-full aspect-video rounded-lg bg-slate-900 object-cover" : "hidden"} />
+                {!previewVisible && <div className="w-full aspect-video rounded-lg bg-slate-900 flex items-center justify-center text-slate-400">Preview hidden — analysis can continue</div>}
+              </div>
               <div className="flex flex-wrap gap-2 mt-3">
                 {!cameraOn ? <Button onClick={() => void startCamera()}>Enable camera</Button> : <Button onClick={stopCamera}>Turn camera off</Button>}
                 <Button onClick={() => setPreviewVisible((visible) => !visible)}>{previewVisible ? "Hide preview" : "Show preview"}</Button>
@@ -165,7 +166,7 @@ export const LiveMonitorPage: React.FC = () => {
               </Card>
               <Card>
                 <h2 className="font-medium mb-2">Facial expression service</h2>
-                <p className="text-sm text-slate-400">{modelAvailable === null ? "Checking service..." : modelAvailable ? "Service reports available." : "Model is unavailable."}</p>
+                <p className="text-sm text-slate-400">{modelAvailable === null ? "Checking service..." : modelAvailable ? "Demo service is available; the current backend returns placeholder predictions, not real facial emotion recognition." : "Model is unavailable."}</p>
                 <p className="text-sm text-slate-400 mt-2">{facialPrediction ? `${moodLabel[facialPrediction.emotion]} estimate · ${Math.round(facialPrediction.confidence * 100)}% confidence` : "No frame has been analysed yet."}</p>
                 {isProcessing && <p className="text-xs text-teal-300 mt-2">Analysing frame...</p>}
               </Card>

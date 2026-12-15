@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Card } from "../components/common/Card";
-import { Header } from "../components/layout/Header";
 import { Button } from "../components/common/Button";
 import { MoodIndicator } from "../components/common/MoodIndicator";
 import {
@@ -134,9 +133,7 @@ export const LiveMonitorPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg-deep text-text-primary">
-      <Header />
-      <main className="max-w-7xl mx-auto py-6 px-6 space-y-6">
+    <div className="max-w-7xl mx-auto px-6 space-y-6">
         <div>
           <h1 className="text-2xl font-semibold">Live Mood Monitor</h1>
           <p className="text-sm text-slate-400 mt-1">Camera analysis requires your permission. Estimates are contextual signals, not definitive readings of how you feel.</p>
@@ -185,7 +182,6 @@ export const LiveMonitorPage: React.FC = () => {
           </div>
         </Card>
         {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      </main>
     </div>
   );
 };

@@ -1,13 +1,9 @@
 import React from "react";
 import { Card } from "../components/common/Card";
-import { Header } from "../components/layout/Header";
 
 export const SettingsPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-bg-deep text-text-primary">
-      <Header />
-
-      <main className="max-w-7xl mx-auto py-12 px-6">
+    <main className="max-w-7xl mx-auto py-12 px-6">
         <Card>
           <h2 className="text-2xl font-semibold text-text-primary mb-4">
             Settings
@@ -113,7 +109,6 @@ export const SettingsPage: React.FC = () => {
             </button>
           </div>
         </Card>
-      </main>
-    </div>
+    </main>
   );
 };

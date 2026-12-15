@@ -221,13 +221,23 @@ export const AiCompanionPage: React.FC = () => {
   }, []);
 
   return (
-    <main className="max-w-7xl mx-auto py-6 px-6">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <main className="relative max-w-7xl mx-auto py-6 px-4 sm:px-6">
+        <div className="pointer-events-none absolute -top-12 left-1/4 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute top-24 right-8 h-64 w-64 rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="relative grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           <section className="col-span-1 md:col-span-2 lg:col-span-2 space-y-3">
-            <Card className="p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Mood Companion</span>
-                <span className="text-xs text-slate-500">{state.chatHistory.length} messages</span>
+            <Card className="border border-cyan-400/20 bg-slate-950/80 p-4 shadow-[0_0_32px_rgba(34,211,238,0.08)]">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-300/30 bg-cyan-400/10 text-cyan-200 shadow-[0_0_22px_rgba(34,211,238,0.16)]">
+                    <span className="text-xl">✦</span>
+                  </div>
+                  <div>
+                    <div className="font-semibold tracking-wide text-slate-100">Mood Companion</div>
+                    <div className="text-xs text-cyan-300/80">PERSONAL AI INTERFACE</div>
+                  </div>
+                </div>
+                <span className="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-slate-400">{state.chatHistory.length} messages</span>
               </div>
             </Card>
 
@@ -235,12 +245,24 @@ export const AiCompanionPage: React.FC = () => {
               {state.chatHistory.map((message) => (
                 <div
                   key={message.id}
-                  className={`p-3 rounded ${message.role === "user" ? "bg-slate-800 text-white ml-auto" : "bg-bg-card text-slate-300"} max-w-[85%]`}
+                  className={`rounded-2xl border p-4 shadow-lg backdrop-blur ${message.role === "user" ? "ml-auto border-violet-400/20 bg-violet-500/10 text-slate-100" : "border-cyan-400/15 bg-slate-950/75 text-slate-300"} max-w-[92%]`}
                 >
                   <div className="text-sm font-medium">
                     {message.role === "user" ? "You" : "Mood Companion"}
                   </div>
-                  <p className="mt-1 text-sm whitespace-pre-wrap">{message.content}</p>
+                  <p className="mt-1 text-sm leading-6 whitespace-pre-wrap">{message.content}</p>
+                  {message.recommendations && message.recommendations.length > 0 && (
+                    <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                      {message.recommendations.map((item, index) => (
+                        <article key={`${item.type}-${item.title}-${index}`} className="rounded-xl border border-cyan-300/20 bg-slate-900/80 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-300">{item.type.slice(0, -1)} pick</div>
+                          <h4 className="mt-1 font-semibold text-slate-100">{item.title}</h4>
+                          <p className="mt-0.5 text-xs text-violet-200">{item.subtitle}</p>
+                          <p className="mt-2 text-xs leading-5 text-slate-400">{item.reason}</p>
+                        </article>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
               {state.chatHistory.length === 0 && (
@@ -250,7 +272,7 @@ export const AiCompanionPage: React.FC = () => {
               )}
             </div>
 
-            <Card className="p-3">
+            <Card className="border border-violet-400/20 bg-slate-950/85 p-3 shadow-[0_0_28px_rgba(139,92,246,0.07)]">
               <div className="flex gap-2">
                 <Input
                   ref={inputRef}
@@ -263,33 +285,35 @@ export const AiCompanionPage: React.FC = () => {
                   {state.isProcessing ? "Sending..." : "Send"}
                 </Button>
               </div>
-              <div className="flex gap-2 mt-3">
+              <div className="flex flex-wrap items-center gap-2 mt-3">
                 <Button onClick={() => void startVoiceListening()} disabled={state.isListening || state.isProcessing || !state.voiceAnalysisEnabled}>
                   {state.isListening ? "Listening..." : "Start voice input"}
                 </Button>
                 {state.isListening && <Button onClick={stopVoiceListening}>Stop listening</Button>}
                 {state.isSpeaking && <Button onClick={() => window.speechSynthesis.cancel()}>Stop speech</Button>}
               </div>
-              {state.showTypingIndicator && <p className="text-xs text-slate-400 mt-2">Mood Companion is thinking...</p>}
+              {state.isListening && <div className="mt-3 flex items-center gap-1.5 rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-3 py-2 text-xs text-cyan-200"><span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> Listening for your voice</div>}
+              {state.isSpeaking && <div className="mt-3 flex h-8 items-center gap-1 rounded-xl border border-violet-400/20 bg-violet-400/5 px-3">{[0,1,2,3,4,5,6,7,8,9,10,11].map((bar) => <span key={bar} className="h-3 w-1 rounded-full bg-violet-300/80 animate-pulse" style={{ animationDelay: `${bar * 70}ms`, height: `${10 + (bar % 4) * 4}px` }} />)}<span className="ml-2 text-xs text-violet-200">Speaking</span></div>}
+              {state.showTypingIndicator && <p className="mt-2 text-xs text-cyan-200/80">Mood Companion is thinking...</p>}
             </Card>
           </section>
 
           <aside className="space-y-3">
-            <Card>
-              <h3 className="text-sm font-medium text-slate-400 mb-2">Current Mood</h3>
+            <Card className="border border-cyan-400/15 bg-slate-950/75 shadow-[0_0_24px_rgba(34,211,238,0.06)]">
+              <h3 className="text-sm font-medium tracking-wide text-cyan-100 mb-2">Current Mood</h3>
               <MoodIndicator state={state.mood === "pending" ? "unknown" : state.mood} className="text-lg" />
               <p className="text-xs text-slate-400 mt-2">Confidence: {Math.round(state.confidence * 100)}%</p>
               {state.uncertainty && <p className="text-xs text-amber-400 mt-1">Uncertain estimate — mood is a contextual signal, not a definitive reading.</p>}
             </Card>
 
-            <Card>
-              <h3 className="text-sm font-medium text-slate-400 mb-2">AI Companion</h3>
+            <Card className="border border-violet-400/15 bg-slate-950/75">
+              <h3 className="text-sm font-medium tracking-wide text-violet-100 mb-2">Companion Status</h3>
               <p className="text-slate-400">{aiResponse}</p>
               <p className="text-xs text-slate-500 mt-2">Mood source: {state.source}</p>
             </Card>
 
-            <Card>
-              <h3 className="text-sm font-medium text-slate-400 mb-3">Controls</h3>
+            <Card className="border border-slate-700/80 bg-slate-950/75">
+              <h3 className="text-sm font-medium tracking-wide text-slate-200 mb-3">Controls</h3>
               <label className="flex items-center gap-2 cursor-pointer mb-2">
                 <input
                   type="checkbox"

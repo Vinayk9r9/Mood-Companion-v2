@@ -7,7 +7,7 @@ import axios, { type AxiosInstance } from "axios";
 const API_BASE = import.meta.env.VITE_API_BASE || "/api";
 const http = axios.create({
   baseURL: API_BASE,
-  timeout: 20000,
+  timeout: 60000,
   headers: { "Content-Type": "application/json" },
 });
 
@@ -82,10 +82,23 @@ interface BackendMood {
   uncertainty: boolean;
   source: string;
 }
-const normalizeEmotion = (value: string): EmotionLabel =>
-  value === "positive" || value === "negative" || value === "neutral" || value === "mixed"
-    ? value
-    : "unknown";
+
+const normalizeEmotion = (value: string): EmotionLabel => {
+  const normalized = value.trim().toLowerCase();
+  if (["positive", "joy", "happiness", "happy", "excitement"].includes(normalized)) {
+    return "positive";
+  }
+  if (["negative", "sadness", "anger", "fear", "disgust", "contempt"].includes(normalized)) {
+    return "negative";
+  }
+  if (["neutral", "calm", "relaxed"].includes(normalized)) {
+    return "neutral";
+  }
+  if (["mixed", "surprise"].includes(normalized)) {
+    return "mixed";
+  }
+  return "unknown";
+};
 
 const mapFacial = (data: BackendPrediction): FacialPredictionResult => ({
   emotion: normalizeEmotion(data.emotion),
@@ -145,8 +158,7 @@ export async function analyzeFacialEmotion(params: AnalyzeFacialParams) {
       frame_data: params.frameData,
       model: params.model ?? "default",
     });
-    const prediction = mapFacial(data);
-    return { success: true, prediction };
+    return { success: true, prediction: mapFacial(data) };
   } catch (error) {
     return {
       success: false,

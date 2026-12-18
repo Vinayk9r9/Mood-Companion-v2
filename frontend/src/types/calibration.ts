@@ -29,6 +29,7 @@ export interface CalibrationPreferences {
   minimumRequestIntervalMs: number;
   lastRequestAt: number | null;
   currentSessionRequestCount: number;
+  currentSessionId: string | null;
   modelVersion: string;
 }
 
@@ -48,6 +49,7 @@ export const CALIBRATION_DEFAULTS: CalibrationPreferences = {
   minimumRequestIntervalMs: 10 * 60 * 1000,
   lastRequestAt: null,
   currentSessionRequestCount: 0,
+  currentSessionId: null,
   modelVersion: "unknown",
 };
 

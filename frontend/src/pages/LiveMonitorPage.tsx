@@ -227,7 +227,7 @@ export const LiveMonitorPage: React.FC = () => {
               <Card>
                 <h2 className="font-medium mb-2">Facial expression service</h2>
                 <p className="text-sm text-slate-400">{modelAvailable === null ? "Checking service..." : modelAvailable ? "EmotiEffLib ONNX model is ready. Live facial analysis runs while the camera is active." : "Model is unavailable."}</p>
-                <p className="text-sm text-slate-400 mt-2">{facialPrediction ? `${expressionLabel[facialPrediction.expression]} expression · $${Math.round(facialPrediction.confidence * 100)}% confidence` : "No frame has been analysed yet."}</p>
+                <p className="text-sm text-slate-400 mt-2">{facialPrediction ? `${expressionLabel[facialPrediction.expression]} expression · ${Math.round(facialPrediction.confidence * 100)}% confidence` : "No frame has been analysed yet."}</p>
                 {isProcessing && <p className="text-xs text-teal-300 mt-2">Analysing frame...</p>}
               </Card>
               <Card>

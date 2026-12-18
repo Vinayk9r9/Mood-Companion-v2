@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Typed client for the Mood Companion emotion API.
  * The Vite proxy maps /api to the FastAPI server, so API paths start at /v1.
  */
@@ -11,6 +11,7 @@ const http = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+// Category mapping for UI display
 export type EmotionLabel = "positive" | "negative" | "neutral" | "mixed" | "unknown";
 export type FacialExpressionLabel =
   | "anger" | "contempt" | "disgust" | "fear" | "joy"
@@ -109,12 +110,19 @@ const normalizeEmotion = (value: string): EmotionLabel => {
 
 const normalizeFacialExpression = (value: string): FacialExpressionLabel => {
   const normalized = value.trim().toLowerCase();
+
   if (normalized === "happiness" || normalized === "happy") return "joy";
-  if (["anger", "contempt", "disgust", "fear", "joy", "neutral", "sadness", "surprise"].includes(normalized)) {
+
+  if (
+    ["anger", "contempt", "disgust", "fear", "joy", "neutral", "sadness", "surprise"]
+      .includes(normalized)
+  ) {
     return normalized as Exclude<FacialExpressionLabel, "unknown">;
   }
+
   return "unknown";
 };
+
 
 const mapFacial = (data: BackendPrediction): FacialPredictionResult => ({
   emotion: normalizeEmotion(data.emotion),
@@ -312,3 +320,5 @@ export function saveLayoutPreference() {
   try { localStorage.setItem("layout_preference", JSON.stringify(layoutPreference)); }
   catch { /* Storage may be unavailable; in-memory preference remains usable. */ }
 }
+
+

@@ -184,3 +184,32 @@ export async function getCalibrationReport(): Promise<{
     metrics: calculateCalibrationMetrics(profile.samples),
   };
 }
+
+export async function setCalibrationEnabled(enabled: boolean): Promise<void> {
+  const database = await openDatabase();
+  try {
+    const profile = await getProfileWithDatabase(database);
+    profile.preferences = {
+      ...profile.preferences,
+      enabled,
+      status: enabled ? "collecting" : "paused",
+    };
+    profile.updatedAt = Date.now();
+    await writeProfile(database, profile);
+  } finally {
+    database.close();
+  }
+}
+
+export async function resetCalibrationData(): Promise<void> {
+  const database = await openDatabase();
+  try {
+    const profile = await getProfileWithDatabase(database);
+    profile.samples = [];
+    profile.preferences = { ...CALIBRATION_DEFAULTS };
+    profile.updatedAt = Date.now();
+    await writeProfile(database, profile);
+  } finally {
+    database.close();
+  }
+}

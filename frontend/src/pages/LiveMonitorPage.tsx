@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Card } from "../components/common/Card";
 import { Button } from "../components/common/Button";
 import { MoodIndicator } from "../components/common/MoodIndicator";
+import { claimFeedbackPrompt, getCalibrationReport, saveCalibrationFeedback } from "../services/calibrationStorage";
+import type { CalibrationMetricsReport, CalibratableExpression } from "../types/calibration";
 import {
   emotionApi,
   type FacialPredictionResult,
@@ -14,10 +16,31 @@ import {
   setCameraActive,
 } from "../services/emotionService";
 
+const CALIBRATION_MODEL_VERSION = "EmotiEffLib-ONNX:enet_b0_8_best_vgaf";
+
+function getCalibrationSessionId(): string {
+  const key = "mood_companion_calibration_session_id";
+  try {
+    const existing = sessionStorage.getItem(key);
+    if (existing) return existing;
+    const created = globalThis.crypto?.randomUUID?.() ?? `session_${Date.now()}`;
+    sessionStorage.setItem(key, created);
+    return created;
+  } catch {
+    return `session_${Date.now()}`;
+  }
+}
+
 export const LiveMonitorPage: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const processingRef = useRef(false);
+  const feedbackPromptRef = useRef(false);
+  const [sessionId] = useState<string>(getCalibrationSessionId);
+  const [feedbackPrompt, setFeedbackPrompt] = useState<{ prediction: FacialPredictionResult } | null>(null);
+  const [feedbackChoice, setFeedbackChoice] = useState<CalibratableExpression>("neutral");
+  const [calibrationMetrics, setCalibrationMetrics] = useState<CalibrationMetricsReport | null>(null);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
   const [previewVisible, setPreviewVisible] = useState(true);
   const [layout, setLayout] = useState<LayoutPreference>(getLayoutPreference());
@@ -29,6 +52,7 @@ export const LiveMonitorPage: React.FC = () => {
 
   useEffect(() => {
     let mounted = true;
+    getCalibrationReport().then((report) => { if (mounted) setCalibrationMetrics(report.metrics); }).catch((storageError: unknown) => { console.warn("Calibration storage unavailable:", storageError); });
     emotionApi.checkFacialAvailability().then((result) => {
       if (mounted) setModelAvailable(result.available);
     });
@@ -95,6 +119,14 @@ export const LiveMonitorPage: React.FC = () => {
         return;
       }
       setFacialPrediction(result.prediction);
+      if (result.prediction.expression !== "unknown" && !feedbackPromptRef.current) {
+        const canAsk = await claimFeedbackPrompt(sessionId, CALIBRATION_MODEL_VERSION);
+        if (canAsk) {
+          feedbackPromptRef.current = true;
+          setFeedbackChoice(result.prediction.expression);
+          setFeedbackPrompt({ prediction: result.prediction });
+        }
+      }
       const fusion = await emotionApi.fuseEmotions(result.prediction, null);
       if (fusion.success && fusion.fusion) {
         setMood({
@@ -112,13 +144,43 @@ export const LiveMonitorPage: React.FC = () => {
       processingRef.current = false;
       setIsProcessing(false);
     }
-  }, [cameraOn]);
+  }, [cameraOn, sessionId]);
 
   useEffect(() => {
     if (!cameraOn) return;
     const interval = window.setInterval(() => { void processFrame(); }, 2000);
     return () => window.clearInterval(interval);
   }, [cameraOn, processFrame]);
+
+  const saveFeedback = async () => {
+    if (!feedbackPrompt) return;
+    try {
+      await saveCalibrationFeedback({
+        sessionId,
+        predictedExpression: feedbackPrompt.prediction.expression as CalibratableExpression,
+        confirmedExpression: feedbackChoice,
+        confidence: feedbackPrompt.prediction.confidence,
+        faceQuality: feedbackPrompt.prediction.faceQuality,
+        predictedAt: feedbackPrompt.prediction.timestamp * 1000,
+        modelVersion: CALIBRATION_MODEL_VERSION,
+        evaluationBatchId: sessionId,
+      });
+      const report = await getCalibrationReport();
+      setCalibrationMetrics(report.metrics);
+      setFeedbackPrompt(null);
+      feedbackPromptRef.current = false;
+      setFeedbackError(null);
+    } catch (storageError) {
+      console.error("Could not save calibration feedback:", storageError);
+      setFeedbackError("Feedback could not be saved in this browser.");
+    }
+  };
+
+  const dismissFeedback = () => {
+    setFeedbackPrompt(null);
+    feedbackPromptRef.current = false;
+    setFeedbackError(null);
+  };
 
   const changeLayout = (type: LayoutPreference["type"]) => {
     const next = { ...layout, type };
@@ -159,6 +221,7 @@ export const LiveMonitorPage: React.FC = () => {
                 <h2 className="font-medium mb-2">Current detected emotion</h2>
                 <MoodIndicator state={mood.emotion} size="lg" />
                 <p className="text-sm text-slate-400 mt-2">Confidence: {Math.round(mood.confidence * 100)}%</p>
+                <p className="text-sm text-slate-400 mt-1">Personal precision: {facialPrediction && facialPrediction.expression !== "unknown" && calibrationMetrics?.perEmotion[facialPrediction.expression].precision !== null && calibrationMetrics?.perEmotion[facialPrediction.expression].precision !== undefined ? `${Math.round(calibrationMetrics.perEmotion[facialPrediction.expression].precision * 100)}%` : "Collecting feedback"}{facialPrediction && facialPrediction.expression !== "unknown" && calibrationMetrics ? ` · ${calibrationMetrics.perEmotion[facialPrediction.expression].predictedCount} confirmed prediction samples` : ""}</p>
                 {mood.uncertainty && <p className="text-xs text-amber-400 mt-2">Uncertain estimate. It should not be treated as a statement about your actual feelings.</p>}
               </Card>
               <Card>
@@ -174,6 +237,21 @@ export const LiveMonitorPage: React.FC = () => {
             </section>
           </div>
         </Card>
+        {feedbackPrompt && (
+          <Card className="p-4 border border-teal-400/30">
+            <h2 className="font-medium mb-2">Was this expression estimate accurate?</h2>
+            <p className="text-sm text-slate-400 mb-3">The model estimated {expressionLabel[feedbackPrompt.prediction.expression]}. Your optional feedback helps measure personal agreement. No camera image is saved.</p>
+            <label className="block text-sm text-slate-300 mb-2" htmlFor="calibration-expression">Your confirmation</label>
+            <select id="calibration-expression" value={feedbackChoice} onChange={(event) => setFeedbackChoice(event.target.value as CalibratableExpression)} className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-slate-100">
+              <option value="anger">Anger</option><option value="contempt">Contempt</option><option value="disgust">Disgust</option><option value="fear">Fear</option><option value="joy">Happiness</option><option value="neutral">Neutral</option><option value="sadness">Sadness</option><option value="surprise">Surprise</option>
+            </select>
+            {feedbackError && <p role="alert" className="text-sm text-red-400 mt-2">{feedbackError}</p>}
+            <div className="flex flex-wrap gap-2 mt-3">
+              <Button onClick={() => void saveFeedback()}>Submit feedback</Button>
+              <Button onClick={dismissFeedback}>Not sure / Skip</Button>
+            </div>
+          </Card>
+        )}
         <Card className="p-4">
           <h2 className="font-medium mb-3">Camera layout</h2>
           <div className="flex flex-wrap gap-4">

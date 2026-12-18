@@ -2,13 +2,9 @@
 import "./../../styles/tokens/index.css";
 
 type MoodState =
-  | "positive"
-  | "negative"
-  | "neutral"
-  | "mixed"
-  | "uncertain"
-  | "unknown"
-  | "pending";
+  | "anger" | "contempt" | "disgust" | "fear" | "joy"
+  | "neutral" | "sadness" | "surprise"
+  | "positive" | "negative" | "mixed" | "uncertain" | "unknown" | "pending";
 
 interface MoodIndicatorProps {
   className?: string;
@@ -28,6 +24,13 @@ export const MoodIndicator: React.FC<MoodIndicatorProps> = ({
   };
 
   const stateColors: Record<MoodState, string> = {
+    anger: "text-red-400",
+    contempt: "text-red-400",
+    disgust: "text-amber-400",
+    fear: "text-purple-400",
+    joy: "text-teal-400",
+    sadness: "text-blue-400",
+    surprise: "text-purple-400",
     positive: "text-teal-400",
     negative: "text-red-400",
     neutral: "text-slate-400",
@@ -38,6 +41,13 @@ export const MoodIndicator: React.FC<MoodIndicatorProps> = ({
   };
 
   const stateBackgrounds: Record<MoodState, string> = {
+    anger: "bg-red-100",
+    contempt: "bg-red-100",
+    disgust: "bg-amber-100",
+    fear: "bg-purple-100",
+    joy: "bg-teal-100",
+    sadness: "bg-blue-100",
+    surprise: "bg-purple-100",
     positive: "bg-teal-100",
     negative: "bg-red-100",
     neutral: "bg-slate-100",
@@ -48,6 +58,13 @@ export const MoodIndicator: React.FC<MoodIndicatorProps> = ({
   };
 
   const displayLabels: Record<MoodState, string> = {
+    anger: "Anger",
+    contempt: "Contempt",
+    disgust: "Disgust",
+    fear: "Fear",
+    joy: "Happiness",
+    sadness: "Sadness",
+    surprise: "Surprise",
     positive: "Positive",
     negative: "Negative",
     neutral: "Neutral",

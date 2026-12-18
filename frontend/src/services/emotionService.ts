@@ -15,6 +15,7 @@ export type EmotionLabel = "positive" | "negative" | "neutral" | "mixed" | "unkn
 export type FacialExpressionLabel =
   | "anger" | "contempt" | "disgust" | "fear" | "joy"
   | "neutral" | "sadness" | "surprise" | "unknown";
+export type DetectedEmotionLabel = FacialExpressionLabel;
 export type MoodSource = "facial" | "voice" | "multimodal" | "pending";
 
 export interface FacialPredictionResult {
@@ -35,7 +36,7 @@ export interface VoicePredictionResult {
   timestamp: number;
 }
 export interface FusionResult {
-  combinedEmotion: EmotionLabel;
+  combinedEmotion: DetectedEmotionLabel;
   combinedConfidence: number;
   agreementScore: number;
   signalQuality: number;
@@ -44,7 +45,7 @@ export interface FusionResult {
   voice: VoicePredictionResult;
 }
 export interface MoodStatus {
-  emotion: EmotionLabel;
+  emotion: DetectedEmotionLabel;
   confidence: number;
   uncertainty: boolean;
   source: MoodSource;
@@ -211,7 +212,7 @@ export async function fuseEmotions(
   try {
     const { data } = await http.post<BackendFusion>("/v1/emotion/fuse", {
       facial_prediction: facialPred ? {
-        emotion: facialPred.emotion,
+        emotion: facialPred.expression,
         confidence: facialPred.confidence,
         modality: "facial",
         timestamp: facialPred.timestamp,
@@ -230,7 +231,7 @@ export async function fuseEmotions(
     return {
       success: true,
       fusion: {
-        combinedEmotion: normalizeEmotion(data.combined_emotion),
+        combinedEmotion: normalizeFacialExpression(data.combined_emotion),
         combinedConfidence: data.combined_confidence,
         agreementScore: data.agreement_score,
         signalQuality: data.signal_quality,
@@ -260,7 +261,7 @@ export async function getCurrentMood(): Promise<{
     return {
       success: true,
       mood: {
-        emotion: normalizeEmotion(data.emotion),
+        emotion: normalizeFacialExpression(data.emotion),
         confidence: data.confidence,
         uncertainty: data.uncertainty,
         source: data.source === "facial" || data.source === "voice" || data.source === "multimodal"

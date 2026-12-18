@@ -12,10 +12,16 @@ const http = axios.create({
 });
 
 export type EmotionLabel = "positive" | "negative" | "neutral" | "mixed" | "unknown";
+export type FacialExpressionLabel =
+  | "anger" | "contempt" | "disgust" | "fear" | "joy"
+  | "neutral" | "sadness" | "surprise" | "unknown";
 export type MoodSource = "facial" | "voice" | "multimodal" | "pending";
 
 export interface FacialPredictionResult {
+  /** Broad category retained for fusion and existing mood UI. */
   emotion: EmotionLabel;
+  /** Detailed facial expression from the facial model, before broad normalization. */
+  expression: FacialExpressionLabel;
   confidence: number;
   faceQuality: number;
   landmarkCount: number;
@@ -100,8 +106,18 @@ const normalizeEmotion = (value: string): EmotionLabel => {
   return "unknown";
 };
 
+const normalizeFacialExpression = (value: string): FacialExpressionLabel => {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "happiness" || normalized === "happy") return "joy";
+  if (["anger", "contempt", "disgust", "fear", "joy", "neutral", "sadness", "surprise"].includes(normalized)) {
+    return normalized as Exclude<FacialExpressionLabel, "unknown">;
+  }
+  return "unknown";
+};
+
 const mapFacial = (data: BackendPrediction): FacialPredictionResult => ({
   emotion: normalizeEmotion(data.emotion),
+  expression: normalizeFacialExpression(data.emotion),
   confidence: data.confidence,
   faceQuality: data.face_quality ?? 0,
   landmarkCount: data.landmark_count ?? 0,

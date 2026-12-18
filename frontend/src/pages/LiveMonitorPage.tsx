@@ -4,7 +4,6 @@ import { Button } from "../components/common/Button";
 import { MoodIndicator } from "../components/common/MoodIndicator";
 import {
   emotionApi,
-  type EmotionLabel,
   type FacialPredictionResult,
   type MoodStatus,
   type LayoutPreference,
@@ -128,9 +127,6 @@ export const LiveMonitorPage: React.FC = () => {
     saveLayoutPreference();
   };
 
-  const moodLabel: Record<EmotionLabel, string> = {
-    positive: "Positive", negative: "Negative", neutral: "Neutral", mixed: "Mixed", unknown: "Uncertain",
-  };
   const expressionLabel: Record<FacialPredictionResult["expression"], string> = {
     anger: "Anger", contempt: "Contempt", disgust: "Disgust", fear: "Fear",
     joy: "Happiness", neutral: "Neutral", sadness: "Sadness", surprise: "Surprise", unknown: "Unknown",
@@ -160,7 +156,7 @@ export const LiveMonitorPage: React.FC = () => {
             </section>
             <section className="space-y-3">
               <Card>
-                <h2 className="font-medium mb-2">Current mood estimate</h2>
+                <h2 className="font-medium mb-2">Current detected emotion</h2>
                 <MoodIndicator state={mood.emotion} size="lg" />
                 <p className="text-sm text-slate-400 mt-2">Confidence: {Math.round(mood.confidence * 100)}%</p>
                 {mood.uncertainty && <p className="text-xs text-amber-400 mt-2">Uncertain estimate. It should not be treated as a statement about your actual feelings.</p>}
@@ -168,7 +164,7 @@ export const LiveMonitorPage: React.FC = () => {
               <Card>
                 <h2 className="font-medium mb-2">Facial expression service</h2>
                 <p className="text-sm text-slate-400">{modelAvailable === null ? "Checking service..." : modelAvailable ? "EmotiEffLib ONNX model is ready. Live facial analysis runs while the camera is active." : "Model is unavailable."}</p>
-                <p className="text-sm text-slate-400 mt-2">{facialPrediction ? `${expressionLabel[facialPrediction.expression]} expression · ${moodLabel[facialPrediction.emotion]} category · ${Math.round(facialPrediction.confidence * 100)}% confidence` : "No frame has been analysed yet."}</p>
+                <p className="text-sm text-slate-400 mt-2">{facialPrediction ? `${expressionLabel[facialPrediction.expression]} expression · $${Math.round(facialPrediction.confidence * 100)}% confidence` : "No frame has been analysed yet."}</p>
                 {isProcessing && <p className="text-xs text-teal-300 mt-2">Analysing frame...</p>}
               </Card>
               <Card>

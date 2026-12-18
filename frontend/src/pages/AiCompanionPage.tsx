@@ -10,6 +10,7 @@ import {
   setLayoutPreference,
   saveLayoutPreference,
   type MoodStatus,
+  type FacialExpressionLabel,
 } from "../services/emotionService";
 import {
   AIChatService,
@@ -19,7 +20,7 @@ import {
 } from "../services/aiChatService";
 
 interface AiCompanionState {
-  mood: ChatMood | "pending";
+  mood: FacialExpressionLabel | "pending";
   confidence: number;
   uncertainty: boolean;
   source: MoodStatus["source"];
@@ -104,16 +105,21 @@ export const AiCompanionPage: React.FC = () => {
     return () => { active = false; };
   }, []);
 
+  const moodCategory: ChatMood = state.mood === "joy" ? "positive"
+    : state.mood === "anger" || state.mood === "contempt" || state.mood === "disgust" || state.mood === "fear" || state.mood === "sadness" ? "negative"
+    : state.mood === "surprise" ? "mixed"
+    : state.mood === "neutral" ? "neutral" : "unknown";
+
   const speakText = useCallback((text: string) => {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = state.mood === "positive" ? 1.05 : state.mood === "negative" ? 0.95 : 1;
+    utterance.rate = moodCategory === "positive" ? 1.05 : moodCategory === "negative" ? 0.95 : 1;
     utterance.onstart = () => setState((prev) => ({ ...prev, isSpeaking: true }));
     utterance.onend = () => setState((prev) => ({ ...prev, isSpeaking: false }));
     utterance.onerror = () => setState((prev) => ({ ...prev, isSpeaking: false }));
     window.speechSynthesis.speak(utterance);
-  }, [state.mood]);
+  }, [moodCategory]);
 
   const sendMessage = useCallback(async (messageOverride?: string) => {
     const message = (messageOverride ?? state.inputValue).trim();
@@ -127,7 +133,7 @@ export const AiCompanionPage: React.FC = () => {
     }));
 
     const moodContext: ChatMood | undefined =
-      state.mood === "pending" || state.uncertainty ? undefined : state.mood;
+      state.mood === "pending" || state.uncertainty || moodCategory === "unknown" ? undefined : moodCategory;
 
     const result = await chatService.sendMessage(message, moodContext);
     const history = chatService.getChatHistory();
@@ -141,7 +147,7 @@ export const AiCompanionPage: React.FC = () => {
     }));
 
     if (result.success) speakText(result.response);
-  }, [chatService, speakText, state.inputValue, state.isProcessing, state.mood, state.uncertainty]);
+  }, [chatService, speakText, state.inputValue, state.isProcessing, state.mood, state.uncertainty, moodCategory]);
 
   const startVoiceListening = useCallback(async () => {
     if (state.isListening || !state.voiceAnalysisEnabled) return;
@@ -202,19 +208,19 @@ export const AiCompanionPage: React.FC = () => {
   }, []);
 
   const openers = useMemo(
-    () => conversationOpeners[state.mood === "pending" ? "unknown" : state.mood],
-    [state.mood]
+    () => conversationOpeners[state.mood === "pending" ? "unknown" : moodCategory],
+    [state.mood, moodCategory]
   );
 
   const aiResponse = useMemo(() => {
     if (state.mood === "pending" || state.uncertainty) {
       return "I don't have a reliable mood estimate yet. You can tell me how you're feeling, or simply ask me for help.";
     }
-    if (state.mood === "positive") return "Your available signals look positive. What would you like to work on today?";
-    if (state.mood === "negative") return "Your available signals may suggest a difficult moment. I can listen, help with a task, or suggest a distraction.";
-    if (state.mood === "mixed") return "Your available signals look mixed. We can take things one step at a time.";
+    if (moodCategory === "positive") return "Your available signals look positive. What would you like to work on today?";
+    if (moodCategory === "negative") return "Your available signals may suggest a difficult moment. I can listen, help with a task, or suggest a distraction.";
+    if (moodCategory === "mixed") return "Your available signals look mixed. We can take things one step at a time.";
     return "I'm ready to help with a conversation, a task, or a recommendation.";
-  }, [state.mood, state.uncertainty]);
+  }, [moodCategory, state.mood, state.uncertainty]);
 
   const handleInputChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     setState((prev) => ({ ...prev, inputValue: event.target.value }));
